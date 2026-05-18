@@ -140,43 +140,44 @@ function TaskRow({
       onDragOver={onDragOver}
       onDrop={onDrop}
     >
-      {/* Delete background */}
-      <div
-        className="absolute inset-0 flex items-center justify-end pr-5 rounded-xl"
-        style={{ background: '#E74C3C' }}
-      >
-        <Trash2 size={18} color="#fff" />
-      </div>
+      {/* Delete background — only visible when swiping */}
+      {swipeX < 0 && (
+        <div
+          className="absolute inset-0 flex items-center justify-end pr-5 rounded-xl"
+          style={{ background: '#E74C3C' }}
+        >
+          <Trash2 size={18} color="#fff" />
+        </div>
+      )}
 
-      {/* Row */}
-      <motion.div
+      {/* Row — fully opaque so delete bg never bleeds through */}
+      <div
         className="relative flex items-center gap-3 px-4 py-3 rounded-xl"
         style={{
-          background: 'rgba(22,34,50,0.7)',
+          background: 'rgb(22,34,50)',
           border: '1px solid rgba(255,255,255,0.07)',
           transform: `translateX(${swipeX}px)`,
+          transition: swipeX === 0 ? 'transform 0.25s ease' : 'none',
           touchAction: 'pan-y',
+          WebkitUserSelect: 'none',
+          userSelect: 'none',
         }}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        animate={{ x: 0 }}
       >
         {/* Checkbox */}
-        <motion.button
-          onTap={() => {
-            haptics.light()
-            onToggle()
-          }}
-          whileTap={{ scale: 0.85 }}
+        <button
+          onClick={(e) => { e.stopPropagation(); haptics.light(); onToggle() }}
           className="flex-shrink-0"
+          style={{ WebkitTapHighlightColor: 'transparent', background: 'none', border: 'none', cursor: 'pointer', padding: 2 }}
         >
           {task.completed ? (
             <CheckCircle2 size={22} color="#48C9B0" strokeWidth={2} />
           ) : (
             <Circle size={22} color="rgba(255,255,255,0.35)" strokeWidth={1.5} />
           )}
-        </motion.button>
+        </button>
 
         {/* Title */}
         <span
@@ -184,6 +185,7 @@ function TaskRow({
           style={{
             color: task.completed ? 'rgba(255,255,255,0.3)' : '#fff',
             textDecoration: task.completed ? 'line-through' : 'none',
+            fontSize: 15,
           }}
         >
           {task.title}
@@ -199,7 +201,7 @@ function TaskRow({
 
         {/* Priority pip */}
         <PriorityPip priority={task.priority} onCycle={onCyclePriority} />
-      </motion.div>
+      </div>
     </div>
   )
 }
@@ -304,6 +306,17 @@ function InlineAddTask({ onAdd }: { onAdd: (title: string) => void }) {
   const [text, setText] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 
+  function activate() {
+    setActive(true)
+    // requestAnimationFrame ensures React has painted the input before focusing
+    // This is the correct pattern for iOS Safari programmatic focus
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        inputRef.current?.focus()
+      })
+    })
+  }
+
   function submit() {
     const trimmed = text.trim()
     if (trimmed) {
@@ -315,47 +328,51 @@ function InlineAddTask({ onAdd }: { onAdd: (title: string) => void }) {
   }
 
   return (
-    <motion.div
+    <div
       className="rounded-xl overflow-hidden"
-      style={{ border: '1px solid rgba(255,255,255,0.08)' }}
-      animate={{ borderColor: active ? 'rgba(91,155,213,0.5)' : 'rgba(255,255,255,0.08)' }}
-      transition={{ duration: 0.2 }}
+      style={{
+        border: `1px solid ${active ? 'rgba(91,155,213,0.45)' : 'rgba(255,255,255,0.07)'}`,
+        background: 'rgb(22,34,50)',
+        transition: 'border-color 0.2s ease',
+        cursor: 'text',
+      }}
+      onClick={() => { if (!active) activate() }}
     >
-      {active ? (
-        <div className="flex items-center gap-3 px-4 py-3" style={{ background: 'rgba(22,34,50,0.7)' }}>
-          <Circle size={22} color="rgba(255,255,255,0.25)" strokeWidth={1.5} />
+      <div className="flex items-center gap-3 px-4" style={{ minHeight: 48 }}>
+        <Circle
+          size={20}
+          color={active ? 'rgba(91,155,213,0.6)' : 'rgba(255,255,255,0.2)'}
+          strokeWidth={1.5}
+          style={{ flexShrink: 0 }}
+        />
+        {active ? (
           <input
             ref={inputRef}
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') submit()
+              if (e.key === 'Enter') { e.preventDefault(); submit() }
               if (e.key === 'Escape') { setActive(false); setText('') }
             }}
             onBlur={submit}
             placeholder="New to-do..."
-            autoFocus
-            className="flex-1 bg-transparent text-sm text-white placeholder-white/30"
-            style={{ border: 'none', outline: 'none' }}
+            className="flex-1 bg-transparent text-white"
+            style={{
+              border: 'none',
+              outline: 'none',
+              fontSize: 15,
+              fontWeight: 400,
+              color: '#fff',
+              WebkitAppearance: 'none',
+            }}
           />
-        </div>
-      ) : (
-        <motion.button
-          className="flex items-center gap-3 px-4 py-3 w-full"
-          style={{ background: 'rgba(22,34,50,0.4)' }}
-          onTap={() => {
-            setActive(true)
-            setTimeout(() => inputRef.current?.focus(), 50)
-          }}
-          whileTap={{ scale: 0.99 }}
-        >
-          <Circle size={22} color="rgba(255,255,255,0.2)" strokeWidth={1.5} />
-          <span className="text-sm" style={{ color: 'rgba(255,255,255,0.3)' }}>
+        ) : (
+          <span style={{ fontSize: 15, color: 'rgba(255,255,255,0.28)', userSelect: 'none' }}>
             New to-do...
           </span>
-        </motion.button>
-      )}
-    </motion.div>
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -539,7 +556,7 @@ export function TodoTab() {
   return (
     <div
       className="flex flex-col h-full scroll-container"
-      style={{ paddingBottom: 'var(--tab-bar-total, 96px)' }}
+      style={{ paddingBottom: 'calc(64px + env(safe-area-inset-bottom, 16px) + 8px)' }}
     >
       {/* Stats Strip */}
       <div
