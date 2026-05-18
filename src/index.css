@@ -8,8 +8,24 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
-  --tab-bar-height: 80px;
+  --tab-bar-height: 64px;
   --tab-bar-total: calc(var(--tab-bar-height) + var(--safe-bottom));
+
+  /* NOC Design Tokens */
+  --color-bg: #0D1B2A;
+  --color-bg-mid: #111E2E;
+  --color-navy: #1B2E4A;
+  --color-card: #162232;
+  --color-glacier: #5B9BD5;
+  --color-teal: #48C9B0;
+  --color-danger: #E74C3C;
+  --color-amber: #F39C12;
+  --color-snow: #EAF4FB;
+
+  --color-cat-groceries: #52BE80;
+  --color-cat-workout: #FF6B6B;
+  --color-cat-skincare: #C39BD3;
+  --color-cat-other: #85929E;
 }
 
 /* ─── Base Reset ──────────────────────────────────────────────────────────── */
@@ -30,8 +46,8 @@ body {
   margin: 0;
   padding: 0;
   overscroll-behavior: none;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
-    'Helvetica Neue', system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Rounded', 'SF Pro Display',
+    'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
   color: #fff;
   background-color: #0D1B2A;
   -webkit-font-smoothing: antialiased;
@@ -53,19 +69,34 @@ body {
   overflow-y: auto;
   overscroll-behavior-y: contain;
 }
+.scroll-container::-webkit-scrollbar { display: none; }
+.scroll-container { scrollbar-width: none; }
 
-/* ─── Card Style ──────────────────────────────────────────────────────────── */
+/* ─── ultraThinMaterial card ──────────────────────────────────────────────── */
 .noc-card {
-  background: rgba(22, 34, 50, 0.8);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 1rem;
+  background: rgba(22, 34, 50, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+}
+
+.noc-card-lg {
+  background: rgba(22, 34, 50, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 20px;
+}
+
+/* High priority card glow */
+.noc-card-high {
+  border: 1px solid rgba(231, 76, 60, 0.25) !important;
 }
 
 /* ─── Progress Ring ───────────────────────────────────────────────────────── */
 .progress-ring-circle {
-  transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1);
   transform: rotate(-90deg);
   transform-origin: 50% 50%;
 }
@@ -76,68 +107,158 @@ input:focus, textarea:focus {
 }
 
 /* ─── Custom scrollbar (minimal) ─────────────────────────────────────────── */
-::-webkit-scrollbar {
-  width: 2px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+::-webkit-scrollbar { width: 2px; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.12);
   border-radius: 9999px;
 }
 
-/* ─── No select on drag ───────────────────────────────────────────────────── */
+/* ─── No select ───────────────────────────────────────────────────────────── */
 .no-select {
   -webkit-user-select: none;
   user-select: none;
 }
 
-/* ─── Masonry layout ──────────────────────────────────────────────────────── */
-.masonry-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  align-items: start;
+/* ─── Section header style ────────────────────────────────────────────────── */
+.section-label {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: rgba(255,255,255,0.8);
 }
 
-/* ─── Mic button pulse ────────────────────────────────────────────────────── */
-@keyframes mic-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(91,155,213,0.4); }
-  50% { box-shadow: 0 0 0 16px rgba(91,155,213,0); }
-}
-.mic-active {
-  animation: mic-pulse 1.2s ease-in-out infinite;
+/* ─── Count badge ─────────────────────────────────────────────────────────── */
+.count-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #0D1B2A;
+  padding: 2px 7px;
+  border-radius: 9999px;
 }
 
-/* ─── Snow flake animation ────────────────────────────────────────────────── */
+/* ─── Mic button pulse ring ───────────────────────────────────────────────── */
+@keyframes mic-pulse-ring {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+.mic-pulse-ring {
+  animation: mic-pulse-ring 1.2s ease-out infinite;
+}
+
+/* ─── Waveform bars ───────────────────────────────────────────────────────── */
+@keyframes waveform-bar {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+}
+.waveform-bar {
+  animation: waveform-bar 0.6s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+/* ─── Aurora gradient animation ───────────────────────────────────────────── */
+@keyframes aurora-shift {
+  0%   { transform: translateX(0) translateY(0) scale(1); }
+  33%  { transform: translateX(40px) translateY(-20px) scale(1.05); }
+  66%  { transform: translateX(-30px) translateY(15px) scale(0.97); }
+  100% { transform: translateX(0) translateY(0) scale(1); }
+}
+@keyframes aurora-shift2 {
+  0%   { transform: translateX(0) translateY(0) scale(1); }
+  33%  { transform: translateX(-50px) translateY(25px) scale(1.08); }
+  66%  { transform: translateX(30px) translateY(-10px) scale(0.95); }
+  100% { transform: translateX(0) translateY(0) scale(1); }
+}
+.aurora-blob1 {
+  animation: aurora-shift 8s ease-in-out infinite;
+}
+.aurora-blob2 {
+  animation: aurora-shift2 10s ease-in-out infinite;
+}
+.aurora-blob3 {
+  animation: aurora-shift 12s ease-in-out infinite reverse;
+}
+
+/* ─── Snow particles ──────────────────────────────────────────────────────── */
 @keyframes snowfall {
   0% {
-    transform: translateY(-10px) translateX(0px) rotate(0deg);
+    transform: translateY(-10px) translateX(0px);
     opacity: 0;
   }
-  10% { opacity: 1; }
-  90% { opacity: 0.8; }
+  5% { opacity: 1; }
+  95% { opacity: 0.6; }
   100% {
-    transform: translateY(100vh) translateX(var(--drift, 30px)) rotate(360deg);
+    transform: translateY(100vh) translateX(var(--drift, 20px));
     opacity: 0;
   }
 }
 .snowflake {
   position: absolute;
-  color: rgba(255,255,255,0.6);
+  border-radius: 50%;
+  background: rgba(255,255,255,0.7);
   animation: snowfall var(--duration, 6s) linear var(--delay, 0s) infinite;
   pointer-events: none;
-  user-select: none;
 }
 
-/* ─── Priority pip colors ─────────────────────────────────────────────────── */
-.priority-low { background-color: rgba(255,255,255,0.25); }
-.priority-medium { background-color: #F39C12; }
-.priority-high { background-color: #E74C3C; }
+/* ─── Pulse ring for onboarding wolf icon ─────────────────────────────────── */
+@keyframes pulse-ring {
+  0%, 100% { transform: scale(1); opacity: 0.12; }
+  50% { transform: scale(1.08); opacity: 0.18; }
+}
+@keyframes pulse-ring-outer {
+  0%, 100% { transform: scale(0.95); opacity: 0.06; }
+  50% { transform: scale(1.05); opacity: 0.1; }
+}
+.pulse-inner {
+  animation: pulse-ring 2.2s ease-in-out infinite;
+}
+.pulse-outer {
+  animation: pulse-ring-outer 2.8s ease-in-out infinite;
+}
+
+/* ─── Ghost icon in zone cards ────────────────────────────────────────────── */
+.ghost-icon {
+  opacity: 0.07;
+}
+
+/* ─── FAB button ──────────────────────────────────────────────────────────── */
+.fab-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #5B9BD5 0%, #48C9B0 100%);
+  box-shadow: 0 5px 14px rgba(91,155,213,0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.15s ease;
+}
+.fab-btn:active { transform: scale(0.92); }
 
 /* ─── Sheet backdrop ──────────────────────────────────────────────────────── */
 .sheet-backdrop {
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* ─── Field style ─────────────────────────────────────────────────────────── */
+.noc-field {
+  background: rgba(22, 34, 50, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 14px 16px;
+  color: #fff;
+  font-size: 15px;
+  width: 100%;
+}
+.noc-field:focus {
+  border-color: rgba(91,155,213,0.5);
+}
+.noc-field::placeholder {
+  color: rgba(255,255,255,0.3);
 }

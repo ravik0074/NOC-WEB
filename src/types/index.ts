@@ -10,6 +10,7 @@ export interface TaskItem {
   createdAt: string       // ISO date string
   dueDate?: string        // ISO date string (YYYY-MM-DD)
   completedAt?: string    // ISO date string
+  notes?: string
   section?: 'today' | 'backlog' | 'upcoming'
 }
 
@@ -26,6 +27,7 @@ export interface BucketItem {
   youtubeUrl?: string
   status: ItemStatus
   createdAt: string
+  completedAt?: string
 }
 
 // ─── Vision Board Types ───────────────────────────────────────────────────────
@@ -42,6 +44,7 @@ export interface VisionTile {
   quoteText?: string
   quoteColor?: string
   createdAt: string
+  sortOrder?: number
 }
 
 // ─── Tab Types ────────────────────────────────────────────────────────────────
@@ -58,7 +61,7 @@ export interface VoiceResult {
   cleaned: string
 }
 
-// ─── Zone Category Config ─────────────────────────────────────────────────────
+// ─── Zone Category Config (matches iOS NOCTheme.categoryColor exactly) ────────
 
 export interface CategoryConfig {
   id: ZoneCategory
@@ -66,6 +69,7 @@ export interface CategoryConfig {
   subtitle: string
   color: string
   bgColor: string
+  icon: string
 }
 
 export const CATEGORY_CONFIGS: CategoryConfig[] = [
@@ -73,41 +77,45 @@ export const CATEGORY_CONFIGS: CategoryConfig[] = [
     id: 'groceries',
     label: 'Groceries',
     subtitle: 'Essentials',
-    color: '#48C9B0',
-    bgColor: 'rgba(72,201,176,0.12)',
+    color: '#52BE80',
+    bgColor: 'rgba(82,190,128,0.15)',
+    icon: 'cart',
   },
   {
     id: 'workout',
     label: 'Workout',
     subtitle: 'Performance',
-    color: '#5B9BD5',
-    bgColor: 'rgba(91,155,213,0.12)',
+    color: '#FF6B6B',
+    bgColor: 'rgba(255,107,107,0.15)',
+    icon: 'dumbbell',
   },
   {
     id: 'skincare',
     label: 'Skincare',
     subtitle: 'Wellness',
-    color: '#F39C12',
-    bgColor: 'rgba(243,156,18,0.12)',
+    color: '#C39BD3',
+    bgColor: 'rgba(195,155,211,0.15)',
+    icon: 'droplets',
   },
   {
     id: 'other',
     label: 'Other',
     subtitle: 'Assorted',
-    color: '#9B59B6',
-    bgColor: 'rgba(155,89,182,0.12)',
+    color: '#85929E',
+    bgColor: 'rgba(133,146,158,0.15)',
+    icon: 'more',
   },
 ]
 
 // ─── Quote Color Presets ──────────────────────────────────────────────────────
 
 export const QUOTE_COLORS = [
-  '#1B2E4A',
-  '#162232',
-  '#0D1B2A',
-  '#2C3E50',
-  '#1A3A2A',
-  '#2A1A3A',
-  '#3A2A1A',
-  '#1A2A3A',
+  '#1B2E4A',  // navy
+  '#0A3A3A',  // teal
+  '#2D1B4E',  // purple
+  '#0D1B2A',  // midnight
+  '#1C2833',  // slate
+  '#1A3A2A',  // forest
+  '#3A1A2A',  // rose
+  '#3A2A0A',  // amber
 ]

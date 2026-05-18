@@ -25,14 +25,12 @@ export default function App() {
   const zoneHydrated = useZoneStore((s) => s.hydrated)
   const visionHydrated = useVisionStore((s) => s.hydrated)
 
-  // Hydrate stores on mount
   useEffect(() => {
     hydrateTask()
     hydrateZone()
     hydrateVision()
   }, [hydrateTask, hydrateZone, hydrateVision])
 
-  // Check onboarding flag
   useEffect(() => {
     const done = localStorage.getItem(ONBOARDING_KEY) === '1'
     setOnboardingDone(done)
@@ -45,7 +43,7 @@ export default function App() {
 
   const allHydrated = taskHydrated && zoneHydrated && visionHydrated
 
-  // Show nothing until we know onboarding state + stores hydrated
+  // Loading screen — wolf emoji pulsing
   if (onboardingDone === null || !allHydrated) {
     return (
       <div
@@ -53,9 +51,9 @@ export default function App() {
         style={{ background: '#0D1B2A' }}
       >
         <motion.div
-          animate={{ opacity: [0.3, 1, 0.3] }}
-          transition={{ duration: 1.5, repeat: Infinity }}
-          className="text-4xl"
+          animate={{ scale: [1, 1.1, 1], opacity: [0.5, 1, 0.5] }}
+          transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ fontSize: 56 }}
         >
           🐺
         </motion.div>
@@ -64,7 +62,11 @@ export default function App() {
   }
 
   return (
-    <div className="fixed inset-0 flex flex-col" style={{ background: '#0D1B2A' }}>
+    <div
+      className="fixed inset-0"
+      style={{ background: '#0D1B2A', overflow: 'hidden' }}
+    >
+      {/* Onboarding overlay */}
       <AnimatePresence>
         {!onboardingDone && (
           <Onboarding key="onboarding" onComplete={completeOnboarding} />
@@ -73,57 +75,72 @@ export default function App() {
 
       {onboardingDone && (
         <>
-          {/* Tab content */}
-          <div className="flex-1 overflow-hidden relative">
-            <AnimatePresence mode="wait">
-              {activeTab === 'todos' && (
-                <motion.div
-                  key="todos"
-                  className="absolute inset-0 flex flex-col"
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.2 }}
+          {/* Tab content area — keep all tabs mounted (like iOS ContentView) */}
+          <div
+            className="absolute inset-0"
+            style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+          >
+            {/* Tasks tab */}
+            <div
+              className="absolute inset-0 flex flex-col"
+              style={{
+                opacity: activeTab === 'todos' ? 1 : 0,
+                pointerEvents: activeTab === 'todos' ? 'auto' : 'none',
+                transition: 'opacity 0.2s ease',
+              }}
+            >
+              {/* Large nav title — matches iOS navigationTitle large display */}
+              <div
+                className="flex-shrink-0 px-4 flex items-center justify-between"
+                style={{ paddingTop: 12, paddingBottom: 4 }}
+              >
+                <h1
+                  style={{
+                    fontSize: 34,
+                    fontWeight: 700,
+                    color: '#fff',
+                    letterSpacing: '-0.02em',
+                  }}
                 >
-                  <TabHeader title="Tasks" />
-                  <div className="flex-1 overflow-hidden">
-                    <TodoTab />
-                  </div>
-                </motion.div>
-              )}
+                  To-Dos
+                </h1>
+              </div>
+              <div className="flex-1 overflow-hidden">
+                <TodoTab />
+              </div>
+            </div>
 
-              {activeTab === 'zone' && (
-                <motion.div
-                  key="zone"
-                  className="absolute inset-0"
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 20 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <YourZoneTab />
-                </motion.div>
-              )}
+            {/* Zone tab */}
+            <div
+              className="absolute inset-0"
+              style={{
+                opacity: activeTab === 'zone' ? 1 : 0,
+                pointerEvents: activeTab === 'zone' ? 'auto' : 'none',
+                transition: 'opacity 0.2s ease',
+              }}
+            >
+              <YourZoneTab />
+            </div>
 
-              {activeTab === 'vision' && (
-                <motion.div
-                  key="vision"
-                  className="absolute inset-0"
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 20 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <VisionBoardTab />
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {/* Vision tab */}
+            <div
+              className="absolute inset-0"
+              style={{
+                opacity: activeTab === 'vision' ? 1 : 0,
+                pointerEvents: activeTab === 'vision' ? 'auto' : 'none',
+                transition: 'opacity 0.2s ease',
+              }}
+            >
+              <VisionBoardTab />
+            </div>
           </div>
 
           {/* Tab bar */}
           <TabBar
             activeTab={activeTab}
-            onTabChange={setActiveTab}
+            onTabChange={(tab) => {
+              setActiveTab(tab)
+            }}
             onMicPress={() => setShowVoice(true)}
           />
 
@@ -142,17 +159,6 @@ export default function App() {
           </AnimatePresence>
         </>
       )}
-    </div>
-  )
-}
-
-function TabHeader({ title }: { title: string }) {
-  return (
-    <div
-      className="px-4 flex-shrink-0"
-      style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 16px)', paddingBottom: 4 }}
-    >
-      <h1 className="text-2xl font-bold text-white">{title}</h1>
     </div>
   )
 }
