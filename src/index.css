@@ -1,0 +1,143 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Safe Area CSS Variables ─────────────────────────────────────────────── */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --tab-bar-height: 80px;
+  --tab-bar-total: calc(var(--tab-bar-height) + var(--safe-bottom));
+}
+
+/* ─── Base Reset ──────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  height: 100%;
+  height: 100dvh;
+  background-color: #0D1B2A;
+}
+
+body {
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overscroll-behavior: none;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+    'Helvetica Neue', system-ui, sans-serif;
+  color: #fff;
+  background-color: #0D1B2A;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  touch-action: manipulation;
+  overflow: hidden;
+}
+
+#root {
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #0D1B2A;
+}
+
+/* ─── Scrollable containers ───────────────────────────────────────────────── */
+.scroll-container {
+  -webkit-overflow-scrolling: touch;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+/* ─── Card Style ──────────────────────────────────────────────────────────── */
+.noc-card {
+  background: rgba(22, 34, 50, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1rem;
+}
+
+/* ─── Progress Ring ───────────────────────────────────────────────────────── */
+.progress-ring-circle {
+  transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+/* ─── Input focus ring ────────────────────────────────────────────────────── */
+input:focus, textarea:focus {
+  outline: none;
+}
+
+/* ─── Custom scrollbar (minimal) ─────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 2px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.15);
+  border-radius: 9999px;
+}
+
+/* ─── No select on drag ───────────────────────────────────────────────────── */
+.no-select {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ─── Masonry layout ──────────────────────────────────────────────────────── */
+.masonry-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+/* ─── Mic button pulse ────────────────────────────────────────────────────── */
+@keyframes mic-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(91,155,213,0.4); }
+  50% { box-shadow: 0 0 0 16px rgba(91,155,213,0); }
+}
+.mic-active {
+  animation: mic-pulse 1.2s ease-in-out infinite;
+}
+
+/* ─── Snow flake animation ────────────────────────────────────────────────── */
+@keyframes snowfall {
+  0% {
+    transform: translateY(-10px) translateX(0px) rotate(0deg);
+    opacity: 0;
+  }
+  10% { opacity: 1; }
+  90% { opacity: 0.8; }
+  100% {
+    transform: translateY(100vh) translateX(var(--drift, 30px)) rotate(360deg);
+    opacity: 0;
+  }
+}
+.snowflake {
+  position: absolute;
+  color: rgba(255,255,255,0.6);
+  animation: snowfall var(--duration, 6s) linear var(--delay, 0s) infinite;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ─── Priority pip colors ─────────────────────────────────────────────────── */
+.priority-low { background-color: rgba(255,255,255,0.25); }
+.priority-medium { background-color: #F39C12; }
+.priority-high { background-color: #E74C3C; }
+
+/* ─── Sheet backdrop ──────────────────────────────────────────────────────── */
+.sheet-backdrop {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
